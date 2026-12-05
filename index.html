@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 일동중 사제동행 배드민턴 대회</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans KR & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 크로스테이블 대각선 빨간색 셀 (첨부 이미지 스타일 반영) */
+        .diag-cell {
+            background-color: #ef4444;
+            background-image: linear-gradient(135deg, rgba(255,255,255,0.12) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.12) 75%, transparent 75%, transparent);
+            background-size: 12px 12px;
+        }
+        /* 스크롤바 스타일링 */
+        .custom-scroll::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 999px;
+        }
+        /* 토너먼트 연결선 */
+        .bracket-connector {
+            position: relative;
+        }
+        /* 숫자 입력 화살표 숨김 */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- 상단 헤더 -->
+    <header class="bg-gradient-to-r from-slate-900 via-emerald-950 to-teal-900 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 text-xl shrink-0">
+                    <i class="fa-solid fa-shuttlecock"></i>
+                    <span class="text-xl leading-none">🏸</span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-xl font-black tracking-tight text-white">2026 일동중 사제동행 배드민턴 대회</h1>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs text-emerald-200/90 mt-0.5">
+                        <span id="syncStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold text-[11px]">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            GitHub 연동 확인 중
+                        </span>
+                        <span class="hidden sm:inline text-slate-300">19개 팀 · 4개 조 리그전 & 8강 결선</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 새로고침 & 관리자 버튼 영역 -->
+            <div class="flex items-center gap-2">
+                <button id="refreshBtn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-100 active:scale-95" title="최신 경기 결과 불러오기">
+                    <i id="refreshIcon" class="fa-solid fa-arrows-rotate"></i>
+                    <span class="hidden sm:inline">새로고침</span>
+                </button>
+                <button id="adminToggleBtn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white active:scale-95">
+                    <i id="adminIcon" class="fa-solid fa-lock text-amber-300"></i>
+                    <span id="adminBtnText">관리자 모드</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 네비게이션 탭 -->
+        <nav class="bg-slate-900/60 border-t border-white/10 backdrop-blur-sm">
+            <div class="max-w-7xl mx-auto px-2 sm:px-6 flex overflow-x-auto custom-scroll">
+                <button data-tab="groups" class="nav-tab flex-1 sm:flex-none px-4 py-3 text-xs sm:text-sm font-bold border-b-2 border-emerald-400 text-emerald-300 whitespace-nowrap transition-colors">
+                    <i class="fa-solid fa-table-cells mr-1.5"></i>조별 리그표
+                </button>
+                <button data-tab="schedule" class="nav-tab flex-1 sm:flex-none px-4 py-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap transition-colors">
+                    <i class="fa-solid fa-calendar-days mr-1.5"></i>경기 일정 (36)
+                </button>
+                <button data-tab="knockout" class="nav-tab flex-1 sm:flex-none px-4 py-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap transition-colors">
+                    <i class="fa-solid fa-trophy mr-1.5"></i>결선 토너먼트
+                </button>
+                <button data-tab="teams" id="teamsTabBtn" class="nav-tab hidden flex-1 sm:flex-none px-4 py-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-amber-300 hover:text-amber-200 whitespace-nowrap transition-colors">
+                    <i class="fa-solid fa-users-gear mr-1.5"></i>팀명 관리
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- 관리자 모드 안내 배너 -->
+    <div id="adminBanner" class="hidden bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2 text-xs sm:text-sm">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 font-medium">
+                <i class="fa-solid fa-shield-halved text-amber-600"></i>
+                <span><strong>관리자 모드 활성화:</strong> 팀명·점수 수정 후 저장하면 GitHub 저장소(<code class="bg-amber-100 px-1 rounded">data.json</code>)에 자동 반영됩니다.</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="githubConfigBtn" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold transition-colors">
+                    <i class="fa-brands fa-github mr-1"></i>GitHub 저장 설정
+                </button>
+                <button id="resetDataBtn" class="text-xs px-2.5 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 font-bold transition-colors">
+                    <i class="fa-solid fa-rotate-left mr-1"></i>대회 데이터 초기화
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 메인 콘텐츠 영역 -->
+    <main class="max-w-7xl mx-auto w-full px-3 sm:px-6 py-5 flex-1">
+
+        <!-- 탭 1: 조별 리그표 -->
+        <section id="tab-groups" class="tab-content space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button data-group-filter="ALL" class="group-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm">전체 보기</button>
+                    <button data-group-filter="A" class="group-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">A조 (5팀)</button>
+                    <button data-group-filter="B" class="group-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">B조 (5팀)</button>
+                    <button data-group-filter="C" class="group-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">C조 (5팀)</button>
+                    <button data-group-filter="D" class="group-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">D조 (4팀)</button>
+                </div>
+                <div class="text-xs text-slate-500 flex items-center gap-3 px-1">
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>1위 진출</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>2위 진출</span>
+                </div>
+            </div>
+
+            <div id="groupsContainer" class="space-y-6"></div>
+        </section>
+
+        <!-- 탭 2: 경기 일정 (36경기) -->
+        <section id="tab-schedule" class="tab-content hidden space-y-4">
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-list-ol text-emerald-600"></i> 예선 리그 전체 경기 일정
+                    </h2>
+                    <span id="scheduleProgressText" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">진행률: 0 / 36 경기 완료</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <select id="scheduleGroupFilter" class="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="ALL">전체 조 보기</option>
+                        <option value="A">A조 경기만</option>
+                        <option value="B">B조 경기만</option>
+                        <option value="C">C조 경기만</option>
+                        <option value="D">D조 경기만</option>
+                    </select>
+                    <select id="scheduleStatusFilter" class="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="ALL">전체 상태</option>
+                        <option value="PENDING">진행 예정 경기</option>
+                        <option value="DONE">종료된 경기</option>
+                    </select>
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="scheduleSearchInput" placeholder="팀명으로 검색..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto custom-scroll">
+                    <table class="w-full text-xs sm:text-sm border-collapse min-w-[560px]">
+                        <thead>
+                            <tr class="bg-slate-800 text-white">
+                                <th class="py-3 px-2 w-14 text-center font-bold border-r border-slate-700">경기</th>
+                                <th class="py-3 px-2 w-16 text-center font-bold border-r border-slate-700">조</th>
+                                <th class="py-3 px-3 w-32 text-center font-bold border-r border-slate-700">경기일/시간</th>
+                                <th class="py-3 px-3 text-center font-bold border-r border-slate-700">대진</th>
+                                <th class="py-3 px-3 w-32 text-center font-bold">결과</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scheduleTableBody" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 탭 3: 결선 토너먼트 -->
+        <section id="tab-knockout" class="tab-content hidden space-y-5">
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-trophy text-amber-500"></i> 8강 결선 토너먼트
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">각 조 1·2위 팀이 예선 성적에 따라 자동 배정됩니다. (같은 조 팀은 결승 전까지 만나지 않습니다)</p>
+                </div>
+            </div>
+
+            <!-- 우승 팀 배너 -->
+            <div id="championBanner" class="hidden bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 rounded-2xl p-5 shadow-md border-2 border-amber-500 text-center">
+                <div class="text-xs font-black text-amber-900 tracking-widest uppercase mb-1">🏆 2026 일동중 사제동행 배드민턴 대회 최종 우승 🏆</div>
+                <div id="championTeamName" class="text-2xl sm:text-3xl font-black text-slate-900"></div>
+            </div>
+
+            <div id="knockoutContainer" class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200 overflow-x-auto custom-scroll"></div>
+        </section>
+
+        <!-- 탭 4: 팀명 관리 (관리자 전용) -->
+        <section id="tab-teams" class="tab-content hidden space-y-4">
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-users-gear text-emerald-600"></i> 참가 19개 팀명 일괄 관리
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">팀 이름을 입력한 뒤 우측 저장 버튼을 누르면 리그표, 일정, 결선표에 모두 자동 반영됩니다.</p>
+                </div>
+                <button id="saveTeamsBtn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors flex items-center gap-1.5">
+                    <i class="fa-solid fa-floppy-disk"></i> 팀명 일괄 저장
+                </button>
+            </div>
+            <div id="teamsEditorGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+    </main>
+
+    <!-- 하단 푸터 -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400 mt-8">
+        2026 일동중학교 사제동행 배드민턴 대회 공식 경기진행 시스템
+    </footer>
+
+    <!-- 관리자 비밀번호 입력 모달 -->
+    <div id="passwordModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-lock text-emerald-600"></i> 관리자 로그인
+                </h3>
+                <button id="closePasswordModal" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500">팀 입력 및 경기 결과 수정을 위해 관리자 비밀번호를 입력해 주세요.</p>
+            <form id="passwordForm" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">관리자 비밀번호</label>
+                    <input type="password" id="adminPasswordInput" inputmode="numeric" maxlength="10" placeholder="비밀번호 4자리 입력" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center text-lg font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">GitHub 토큰 (선택 · 결과 저장 시 필요)</label>
+                    <input type="password" id="loginGithubTokenInput" placeholder="ghp_... 또는 github_pat_..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <p id="passwordErrorMsg" class="text-xs text-red-500 font-semibold hidden text-center">비밀번호가 일치하지 않습니다.</p>
+                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-colors">
+                    확인
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 경기 결과 입력 모달 (관리자 전용) -->
+    <div id="matchEditModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="matchModalTitle" class="text-base font-extrabold text-slate-800">경기 결과 입력</h3>
+                <button id="closeMatchModal" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="matchEditForm" class="space-y-4">
+                <input type="hidden" id="editMatchType">
+                <input type="hidden" id="editMatchId">
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">경기일 / 시간 (예: 5/14 점심시간 1코트)</label>
+                    <input type="text" id="editMatchDate" placeholder="경기 일정 입력" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div class="grid grid-cols-5 items-center gap-2 text-center">
+                        <div class="col-span-2 space-y-1.5">
+                            <div id="editTeam1Name" class="text-xs sm:text-sm font-extrabold text-slate-800 truncate">팀 1</div>
+                            <input type="number" id="editScore1" min="0" max="99" placeholder="-" class="w-full py-2.5 rounded-xl border border-slate-300 text-center text-xl font-black text-blue-700 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div class="col-span-1 text-lg font-black text-slate-400 pt-5">:</div>
+                        <div class="col-span-2 space-y-1.5">
+                            <div id="editTeam2Name" class="text-xs sm:text-sm font-extrabold text-slate-800 truncate">팀 2</div>
+                            <input type="number" id="editScore2" min="0" max="99" placeholder="-" class="w-full py-2.5 rounded-xl border border-slate-300 text-center text-xl font-black text-blue-700 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-2 pt-1">
+                    <button type="button" id="clearScoreBtn" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">점수 지우기</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors">저장하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 초기화 확인 모달 -->
+    <div id="confirmResetModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4 text-center">
+            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-800">데이터를 초기화할까요?</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">입력된 모든 팀명, 경기 일정, 예선 및 결선 점수가 초기 상태로 되돌아갑니다. 이 작업은 되돌릴 수 없습니다.</p>
+            <div class="flex gap-2 pt-2">
+                <button id="cancelResetBtn" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">취소</button>
+                <button id="confirmResetActionBtn" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold">초기화 실행</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GitHub 연동 설정 모달 (관리자 전용) -->
+    <div id="githubConfigModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+                    <i class="fa-brands fa-github text-slate-900 text-lg"></i> GitHub 저장소 연동 설정
+                </h3>
+                <button id="closeGithubConfigModal" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed">
+                GitHub Pages로 배포하면 저장소 정보는 자동 인식됩니다. 경기 결과를 저장하려면 <strong>Contents(읽기/쓰기)</strong> 권한이 있는 GitHub 토큰을 입력해 주세요.
+            </p>
+            <form id="githubConfigForm" class="space-y-3">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">GitHub 아이디 (Owner)</label>
+                        <input type="text" id="ghOwnerInput" placeholder="예: ildong-middle" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">저장소 이름 (Repo)</label>
+                        <input type="text" id="ghRepoInput" placeholder="예: badminton-2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">브랜치 (Branch)</label>
+                    <input type="text" id="ghBranchInput" value="main" placeholder="main" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Personal Access Token (토큰)</label>
+                    <input type="password" id="ghTokenInput" placeholder="ghp_... 또는 github_pat_..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <p class="text-[11px] text-slate-400 mt-1">* 토큰은 현재 브라우저 메모리에만 임시 보관되며 코드에 노출되지 않습니다.</p>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" id="downloadJsonBtn" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                        <i class="fa-solid fa-download mr-1"></i>data.json 백업
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition-colors">
+                        설정 적용 및 동기화
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 토스트 알림 -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-xl flex items-center gap-2 transition-all">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMessage">저장되었습니다.</span>
+    </div>
+
+    <!-- GitHub 연동 및 애플리케이션 스크립트 -->
+    <script>
+        // =========================================================================
+        // 1. 설정 및 초기 데이터 생성 함수
+        // =========================================================================
+        const ADMIN_PASSWORD = "0315";
+
+        // [선택 사항] GitHub Pages(*.github.io)로 배포하면 아래 owner, repo가 자동으로 인식됩니다.
+        // 별도 도메인을 쓰거나 직접 지정하고 싶을 때만 아래 값을 채워주세요.
+        const GITHUB_CONFIG = {
+            owner: "",          // 예: "ildong-middle"
+            repo: "",           // 예: "badminton-2026"
+            branch: "main",     // 기본 브랜치명
+            filePath: "data.json" // 경기 데이터가 저장될 JSON 파일명
+        };
+
+        /**
+         * 초기 대회 데이터(19개 팀, 36경기 일정, 8강 결선 토너먼트) 생성
+         */
+        function createInitialState() {
+            const teams = {
+                A: Array.from({ length: 5 }, (_, i) => ({ id: `A${i + 1}`, name: `A조 ${i + 1}팀` })),
+                B: Array.from({ length: 5 }, (_, i) => ({ id: `B${i + 1}`, name: `B조 ${i + 1}팀` })),
+                C: Array.from({ length: 5 }, (_, i) => ({ id: `C${i + 1}`, name: `C조 ${i + 1}팀` })),
+                D: Array.from({ length: 4 }, (_, i) => ({ id: `D${i + 1}`, name: `D조 ${i + 1}팀` }))
+            };
+
+            // 연속 경기를 최소화하는 라운드 로빈 페어링
+            const pairs5 = [
+                [[0, 1], [2, 3]],
+                [[0, 2], [1, 4]],
+                [[0, 3], [2, 4]],
+                [[0, 4], [1, 3]],
+                [[1, 2], [3, 4]]
+            ];
+            const pairs4 = [
+                [[0, 1], [2, 3]],
+                [[0, 2], [1, 3]],
+                [[0, 3], [1, 2]]
+            ];
+
+            const matches = [];
+            let matchNum = 1;
+            // 라운드별로 A -> B -> C -> D 조를 번갈아 배치하여 총 36경기 구성
+            for (let r = 0; r < 5; r++) {
+                ['A', 'B', 'C', 'D'].forEach(g => {
+                    const roundPairs = g === 'D' ? (pairs4[r] || []) : pairs5[r];
+                    roundPairs.forEach(([idx1, idx2]) => {
+                        matches.push({
+                            id: matchNum++,
+                            group: g,
+                            team1Id: `${g}${idx1 + 1}`,
+                            team2Id: `${g}${idx2 + 1}`,
+                            date: '',
+                            score1: null,
+                            score2: null
+                        });
+                    });
+                });
+            }
+
+            const knockout = {
+                qf1: { id: 'qf1', label: '8강 1경기', s1Label: 'A조 1위', s2Label: 'B조 2위', date: '', score1: null, score2: null },
+                qf2: { id: 'qf2', label: '8강 2경기', s1Label: 'C조 1위', s2Label: 'D조 2위', date: '', score1: null, score2: null },
+                qf3: { id: 'qf3', label: '8강 3경기', s1Label: 'B조 1위', s2Label: 'A조 2위', date: '', score1: null, score2: null },
+                qf4: { id: 'qf4', label: '8강 4경기', s1Label: 'D조 1위', s2Label: 'C조 2위', date: '', score1: null, score2: null },
+                sf1: { id: 'sf1', label: '4강 1경기', s1Label: '8강 1승자', s2Label: '8강 2승자', date: '', score1: null, score2: null },
+                sf2: { id: 'sf2', label: '4강 2경기', s1Label: '8강 3승자', s2Label: '8강 4승자', date: '', score1: null, score2: null },
+                final: { id: 'final', label: '결승전', s1Label: '4강 1승자', s2Label: '4강 2승자', date: '', score1: null, score2: null },
+                third: { id: 'third', label: '3·4위전', s1Label: '4강 1패자', s2Label: '4강 2패자', date: '', score1: null, score2: null }
+            };
+
+            return { teams, matches, knockout, updatedAt: Date.now() };
+        }
+
+        // 앱 전역 상태
+        let state = createInitialState();
+        let isAdmin = false;
+        let currentTab = 'groups';
+        let currentGroupFilter = 'ALL';
+
+        // GitHub 연동 런타임 상태 (토큰은 보안을 위해 메모리에만 유지)
+        let ghSettings = {
+            owner: GITHUB_CONFIG.owner,
+            repo: GITHUB_CONFIG.repo,
+            branch: GITHUB_CONFIG.branch || 'main',
+            filePath: GITHUB_CONFIG.filePath || 'data.json',
+            token: ''
+        };
+        let currentFileSha = null;
+        let lastFetchTime = 0;
+
+        /**
+         * GitHub Pages 주소(https://아이디.github.io/저장소명/)에서 owner, repo 자동 감지
+         */
+        function detectGitHubRepoFromUrl() {
+            if (ghSettings.owner && ghSettings.repo) return;
+            const host = window.location.hostname;
+            const pathParts = window.location.pathname.split('/').filter(Boolean);
+            if (host.endsWith('.github.io')) {
+                ghSettings.owner = host.replace('.github.io', '');
+                ghSettings.repo = pathParts.length > 0 ? pathParts[0] : `${ghSettings.owner}.github.io`;
+            }
+        }
+
+        // 한글 깨짐 방지를 위한 UTF-8 안전 Base64 인코딩/디코딩
+        function encodeBase64Utf8(str) {
+            const bytes = new TextEncoder().encode(str);
+            let binary = '';
+            bytes.forEach(b => binary += String.fromCharCode(b));
+            return btoa(binary);
+        }
+
+        function decodeBase64Utf8(base64Str) {
+            const cleaned = base64Str.replace(/\n/g, '');
+            const binary = atob(cleaned);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return new TextDecoder().decode(bytes);
+        }
+
+        // =========================================================================
+        // 2. GitHub REST API 연동 (조회 & 저장)
+        // =========================================================================
+        function updateSyncBadge(status, text) {
+            const badge = document.getElementById('syncStatusBadge');
+            const colors = {
+                ok: 'bg-emerald-400',
+                loading: 'bg-sky-400 animate-pulse',
+                warn: 'bg-amber-400',
+                error: 'bg-red-400'
+            };
+            badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${colors[status] || colors.warn}"></span> ${text}`;
+        }
+
+        /**
+         * GitHub 저장소에서 최신 data.json 불러오기
+         */
+        async function fetchFromGitHub(showNotify = false) {
+            detectGitHubRepoFromUrl();
+            const refreshIcon = document.getElementById('refreshIcon');
+            if (refreshIcon) refreshIcon.classList.add('fa-spin');
+
+            if (!ghSettings.owner || !ghSettings.repo) {
+                updateSyncBadge('warn', '로컬 미리보기 모드');
+                renderAll();
+                if (refreshIcon) refreshIcon.classList.remove('fa-spin');
+                if (showNotify) showToast("GitHub Pages 배포 후 자동 연동됩니다.");
+                return;
+            }
+
+            updateSyncBadge('loading', '데이터 불러오는 중...');
+            const apiUrl = `https://api.github.com/repos/${ghSettings.owner}/${ghSettings.repo}/contents/${ghSettings.filePath}?ref=${encodeURIComponent(ghSettings.branch)}&t=${Date.now()}`;
+            const headers = { 'Accept': 'application/vnd.github.v3+json' };
+            if (ghSettings.token) {
+                headers['Authorization'] = `Bearer ${ghSettings.token}`;
+            }
+
+            try {
+                const res = await fetch(apiUrl, { headers, cache: 'no-store' });
+
+                if (res.ok) {
+                    const fileData = await res.json();
+                    currentFileSha = fileData.sha;
+                    const decodedText = decodeBase64Utf8(fileData.content);
+                    const parsed = JSON.parse(decodedText);
+                    if (parsed && parsed.teams && parsed.matches && parsed.knockout) {
+                        state = parsed;
+                    }
+                    lastFetchTime = Date.now();
+                    updateSyncBadge('ok', 'GitHub 최신 연동');
+                    renderAll();
+                    if (showNotify) showToast("최신 경기 결과를 불러왔습니다.");
+                } else if (res.status === 404) {
+                    // 아직 data.json이 생성되지 않은 초기 상태
+                    currentFileSha = null;
+                    updateSyncBadge('warn', '초기 상태 (저장 대기)');
+                    renderAll();
+                    if (showNotify) showToast("아직 저장된 경기 데이터가 없습니다.");
+                } else {
+                    // API 호출 제한(403 등) 발생 시 raw.githubusercontent.com으로 자동 폴백
+                    const rawUrl = `https://raw.githubusercontent.com/${ghSettings.owner}/${ghSettings.repo}/${ghSettings.branch}/${ghSettings.filePath}?t=${Date.now()}`;
+                    const rawRes = await fetch(rawUrl, { cache: 'no-store' });
+                    if (rawRes.ok) {
+                        const parsed = await rawRes.json();
+                        if (parsed && parsed.teams && parsed.matches && parsed.knockout) {
+                            state = parsed;
+                        }
+                        lastFetchTime = Date.now();
+                        updateSyncBadge('ok', 'GitHub 연동 완료');
+                        renderAll();
+                        if (showNotify) showToast("최신 경기 결과를 불러왔습니다.");
+                    } else {
+                        throw new Error(`HTTP ${res.status}`);
+                    }
+                }
+            } catch (err) {
+                console.error("GitHub fetch error:", err);
+                updateSyncBadge('error', '연동 오류 (새로고침 시도)');
+                renderAll();
+                if (showNotify) showToast("데이터를 불러오지 못했습니다. 저장소 설정을 확인해 주세요.");
+            } finally {
+                if (refreshIcon) refreshIcon.classList.remove('fa-spin');
+            }
+        }
+
+        /**
+         * GitHub 저장소의 data.json에 현재 경기 상태 저장 (관리자 토큰 필요)
+         */
+        async function saveStateToCloud(showNotification = true) {
+            state.updatedAt = Date.now();
+            renderAll();
+
+            detectGitHubRepoFromUrl();
+            if (!ghSettings.owner || !ghSettings.repo || !ghSettings.token) {
+                if (showNotification) {
+                    showToast("화면 반영됨 · GitHub에 저장하려면 토큰을 설정해 주세요.");
+                }
+                openGithubConfigModal();
+                return;
+            }
+
+            updateSyncBadge('loading', 'GitHub에 저장 중...');
+            const apiUrl = `https://api.github.com/repos/${ghSettings.owner}/${ghSettings.repo}/contents/${ghSettings.filePath}`;
+            const headers = {
+                'Authorization': `Bearer ${ghSettings.token}`,
+                'Accept': 'application/vnd.github.v3+json',
+                'Content-Type': 'application/json'
+            };
+
+            const attemptSave = async () => {
+                // 최신 sha 확인 (충돌 방지)
+                const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(ghSettings.branch)}&t=${Date.now()}`, { headers, cache: 'no-store' });
+                if (getRes.ok) {
+                    const existing = await getRes.json();
+                    currentFileSha = existing.sha;
+                } else if (getRes.status === 404) {
+                    currentFileSha = null;
+                }
+
+                const jsonString = JSON.stringify(state, null, 2);
+                const bodyPayload = {
+                    message: `경기 결과 업데이트 (${new Date().toLocaleString('ko-KR')})`,
+                    content: encodeBase64Utf8(jsonString),
+                    branch: ghSettings.branch
+                };
+                if (currentFileSha) {
+                    bodyPayload.sha = currentFileSha;
+                }
+
+                return fetch(apiUrl, {
+                    method: 'PUT',
+                    headers,
+                    body: JSON.stringify(bodyPayload)
+                });
+            };
+
+            try {
+                let putRes = await attemptSave();
+                // 동시 수정 충돌(409) 시 1회 재시도
+                if (putRes.status === 409) {
+                    putRes = await attemptSave();
+                }
+
+                if (putRes.ok) {
+                    const saved = await putRes.json();
+                    currentFileSha = saved.content?.sha || currentFileSha;
+                    updateSyncBadge('ok', 'GitHub 저장 완료');
+                    if (showNotification) showToast("GitHub에 저장되었습니다! 다른 기기에서도 바로 볼 수 있습니다.");
+                } else {
+                    const errData = await putRes.json().catch(() => ({}));
+                    console.error("GitHub save failed:", putRes.status, errData);
+                    updateSyncBadge('error', 'GitHub 저장 실패');
+                    showToast(`저장 실패 (${putRes.status}): 토큰 권한(Contents) 또는 저장소 이름을 확인하세요.`);
+                }
+            } catch (err) {
+                console.error("GitHub save error:", err);
+                updateSyncBadge('error', '네트워크 오류');
+                showToast("GitHub 저장 중 네트워크 오류가 발생했습니다.");
+            }
+        }
+
+        // =========================================================================
+        // 3. 순위 및 대진 계산 로직
+        // =========================================================================
+        function getTeamName(teamId) {
+            const groupKey = teamId.charAt(0);
+            const list = state.teams[groupKey] || [];
+            const found = list.find(t => t.id === teamId);
+            return found ? found.name : teamId;
+        }
+
+        /**
+         * 특정 조의 승/패/득실점/순위 계산
+         */
+        function computeGroupStandings(groupKey) {
+            const groupTeams = state.teams[groupKey] || [];
+            const stats = {};
+            groupTeams.forEach((t, index) => {
+                stats[t.id] = {
+                    id: t.id,
+                    name: t.name,
+                    order: index,
+                    played: 0,
+                    wins: 0,
+                    losses: 0,
+                    pf: 0,
+                    pa: 0,
+                    diff: 0,
+                    rank: '-'
+                };
+            });
+
+            const groupMatches = state.matches.filter(m => m.group === groupKey);
+            let anyPlayed = false;
+
+            groupMatches.forEach(m => {
+                if (m.score1 !== null && m.score2 !== null && m.score1 !== '' && m.score2 !== '') {
+                    const s1 = Number(m.score1);
+                    const s2 = Number(m.score2);
+                    if (isNaN(s1) || isNaN(s2)) return;
+                    anyPlayed = true;
+
+                    const t1 = stats[m.team1Id];
+                    const t2 = stats[m.team2Id];
+                    if (!t1 || !t2) return;
+
+                    t1.played++; t2.played++;
+                    t1.pf += s1; t1.pa += s2;
+                    t2.pf += s2; t2.pa += s1;
+
+                    if (s1 > s2) {
+                        t1.wins++; t2.losses++;
+                    } else if (s2 > s1) {
+                        t2.wins++; t1.losses++;
+                    }
+                }
+            });
+
+            Object.values(stats).forEach(st => {
+                st.diff = st.pf - st.pa;
+            });
+
+            const sorted = Object.values(stats).sort((a, b) => {
+                if (b.wins !== a.wins) return b.wins - a.wins;
+                if (b.diff !== a.diff) return b.diff - a.diff;
+                if (b.pf !== a.pf) return b.pf - a.pf;
+                if (a.losses !== b.losses) return a.losses - b.losses;
+                return a.order - b.order;
+            });
+
+            if (anyPlayed) {
+                sorted.forEach((st, idx) => {
+                    st.rank = idx + 1;
+                });
+            }
+
+            return { statsMap: stats, sorted, anyPlayed };
+        }
+
+        /**
+         * 두 팀 사이의 예선 경기 객체 찾기
+         */
+        function findLeagueMatch(teamAId, teamBId) {
+            return state.matches.find(m =>
+                (m.team1Id === teamAId && m.team2Id === teamBId) ||
+                (m.team1Id === teamBId && m.team2Id === teamAId)
+            );
+        }
+
+        /**
+         * 결선 토너먼트 각 경기의 진출 팀 자동 계산
+         */
+        function resolveKnockoutBracket() {
+            const standings = {
+                A: computeGroupStandings('A'),
+                B: computeGroupStandings('B'),
+                C: computeGroupStandings('C'),
+                D: computeGroupStandings('D')
+            };
+
+            const getRankTeam = (g, rankIdx) => {
+                const st = standings[g];
+                if (!st.anyPlayed || !st.sorted[rankIdx]) {
+                    return `${g}조 ${rankIdx + 1}위`;
+                }
+                return st.sorted[rankIdx].name;
+            };
+
+            const getWinnerLoser = (matchKey, t1Name, t2Name, fallbackWin, fallbackLose) => {
+                const m = state.knockout[matchKey];
+                if (m && m.score1 !== null && m.score2 !== null && m.score1 !== '' && m.score2 !== '') {
+                    const s1 = Number(m.score1);
+                    const s2 = Number(m.score2);
+                    if (s1 > s2) return { winner: t1Name, loser: t2Name };
+                    if (s2 > s1) return { winner: t2Name, loser: t1Name };
+                }
+                return { winner: fallbackWin, loser: fallbackLose };
+            };
+
+            const resolved = {};
+
+            // 8강
+            resolved.qf1 = { ...state.knockout.qf1, t1: getRankTeam('A', 0), t2: getRankTeam('B', 1) };
+            resolved.qf2 = { ...state.knockout.qf2, t1: getRankTeam('C', 0), t2: getRankTeam('D', 1) };
+            resolved.qf3 = { ...state.knockout.qf3, t1: getRankTeam('B', 0), t2: getRankTeam('A', 1) };
+            resolved.qf4 = { ...state.knockout.qf4, t1: getRankTeam('D', 0), t2: getRankTeam('C', 1) };
+
+            // 4강
+            const rQf1 = getWinnerLoser('qf1', resolved.qf1.t1, resolved.qf1.t2, '8강 1승자', '');
+            const rQf2 = getWinnerLoser('qf2', resolved.qf2.t1, resolved.qf2.t2, '8강 2승자', '');
+            const rQf3 = getWinnerLoser('qf3', resolved.qf3.t1, resolved.qf3.t2, '8강 3승자', '');
+            const rQf4 = getWinnerLoser('qf4', resolved.qf4.t1, resolved.qf4.t2, '8강 4승자', '');
+
+            resolved.sf1 = { ...state.knockout.sf1, t1: rQf1.winner, t2: rQf2.winner };
+            resolved.sf2 = { ...state.knockout.sf2, t1: rQf3.winner, t2: rQf4.winner };
+
+            // 결승 & 3·4위전
+            const rSf1 = getWinnerLoser('sf1', resolved.sf1.t1, resolved.sf1.t2, '4강 1승자', '4강 1패자');
+            const rSf2 = getWinnerLoser('sf2', resolved.sf2.t1, resolved.sf2.t2, '4강 2승자', '4강 2패자');
+
+            resolved.final = { ...state.knockout.final, t1: rSf1.winner, t2: rSf2.winner };
+            resolved.third = { ...state.knockout.third, t1: rSf1.loser, t2: rSf2.loser };
+
+            const rFinal = getWinnerLoser('final', resolved.final.t1, resolved.final.t2, null, null);
+            resolved.champion = rFinal.winner;
+
+            return resolved;
+        }
+
+        // =========================================================================
+        // 4. UI 렌더링 함수들
+        // =========================================================================
+        function renderAll() {
+            renderGroups();
+            renderSchedule();
+            renderKnockout();
+            renderTeamsEditor();
+        }
+
+        /**
+         * 1) 조별 리그 크로스테이블 렌더링 (첨부 이미지 스타일)
+         */
+        function renderGroups() {
+            const container = document.getElementById('groupsContainer');
+            const groupsToShow = currentGroupFilter === 'ALL' ? ['A', 'B', 'C', 'D'] : [currentGroupFilter];
+
+            container.innerHTML = groupsToShow.map(g => {
+                const groupTeams = state.teams[g] || [];
+                const { statsMap } = computeGroupStandings(g);
+
+                // 헤더 열 (팀명들)
+                const headerCols = groupTeams.map(t =>
+                    `<th class="p-2 border border-slate-300 bg-emerald-50 text-emerald-950 font-bold text-xs min-w-[76px] max-w-[100px] truncate" title="${escapeHtml(t.name)}">${escapeHtml(t.name)}</th>`
+                ).join('');
+
+                // 본문 행
+                const rowsHtml = groupTeams.map(rowTeam => {
+                    const st = statsMap[rowTeam.id];
+                    const isQualifier = st.rank === 1 || st.rank === 2;
+
+                    const cellsHtml = groupTeams.map(colTeam => {
+                        if (rowTeam.id === colTeam.id) {
+                            return `<td class="border border-slate-300 diag-cell"></td>`;
+                        }
+                        const match = findLeagueMatch(rowTeam.id, colTeam.id);
+                        let cellContent = `<span class="text-slate-300 text-[11px]">-</span>`;
+                        let cellBg = 'bg-white';
+
+                        if (match && match.score1 !== null && match.score2 !== null && match.score1 !== '' && match.score2 !== '') {
+                            const isTeam1 = match.team1Id === rowTeam.id;
+                            const myScore = isTeam1 ? Number(match.score1) : Number(match.score2);
+                            const oppScore = isTeam1 ? Number(match.score2) : Number(match.score1);
+                            const isWin = myScore > oppScore;
+                            const isLose = myScore < oppScore;
+
+                            cellBg = isWin ? 'bg-blue-50/70' : (isLose ? 'bg-rose-50/60' : 'bg-slate-50');
+                            const badge = isWin
+                                ? `<span class="text-[10px] font-black text-blue-600">승</span>`
+                                : (isLose ? `<span class="text-[10px] font-black text-rose-500">패</span>` : `<span class="text-[10px] font-bold text-slate-500">무</span>`);
+
+                            cellContent = `
+                                <div class="flex flex-col items-center leading-tight">
+                                    ${badge}
+                                    <span class="text-xs font-extrabold text-slate-700">${myScore}:${oppScore}</span>
+                                </div>
+                            `;
+                        }
+
+                        const clickAttr = (isAdmin && match)
+                            ? `onclick="window.openLeagueMatchModal(${match.id})" class="border border-slate-300 p-1.5 text-center cursor-pointer hover:ring-2 hover:ring-inset hover:ring-emerald-500 transition-all ${cellBg}" title="클릭하여 점수 입력"`
+                            : `class="border border-slate-300 p-1.5 text-center ${cellBg}"`;
+
+                        return `<td ${clickAttr}>${cellContent}</td>`;
+                    }).join('');
+
+                    const diffText = st.diff > 0 ? `+${st.diff}` : `${st.diff}`;
+                    const rankBadge = st.rank === 1
+                        ? `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-400 text-amber-950 font-black text-xs shadow-sm">1</span>`
+                        : st.rank === 2
+                            ? `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500 text-white font-black text-xs shadow-sm">2</span>`
+                            : `<span class="font-bold text-slate-500">${st.rank}</span>`;
+
+                    return `
+                        <tr>
+                            <th class="p-2 border border-slate-300 bg-emerald-50/80 text-slate-800 font-bold text-xs text-left min-w-[90px] max-w-[130px] truncate" title="${escapeHtml(rowTeam.name)}">
+                                <div class="flex items-center gap-1.5">
+                                    ${isQualifier ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>` : ''}
+                                    <span class="truncate">${escapeHtml(rowTeam.name)}</span>
+                                </div>
+                            </th>
+                            ${cellsHtml}
+                            <td class="p-1.5 border border-slate-300 bg-sky-50/70 text-center font-bold text-blue-700 text-xs">${st.wins}</td>
+                            <td class="p-1.5 border border-slate-300 bg-sky-50/70 text-center font-bold text-rose-600 text-xs">${st.losses}</td>
+                            <td class="p-1.5 border border-slate-300 bg-sky-50/70 text-center font-bold text-slate-700 text-xs">${diffText}</td>
+                            <td class="p-1.5 border border-slate-300 bg-sky-100/70 text-center">${rankBadge}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="bg-slate-800 text-white px-4 py-2.5 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-emerald-500 text-white font-black text-sm">${g}조</span>
+                                <span class="text-xs text-slate-300 font-medium">${groupTeams.length}개 팀 풀리그 (${groupTeams.length === 5 ? 10 : 6}경기)</span>
+                            </div>
+                            ${isAdmin ? `<span class="text-[11px] text-amber-300 font-medium"><i class="fa-solid fa-hand-pointer mr-1"></i>칸을 눌러 바로 점수 입력</span>` : ''}
+                        </div>
+                        <div class="overflow-x-auto custom-scroll p-3">
+                            <table class="w-full border-collapse table-fixed min-w-[540px]">
+                                <thead>
+                                    <tr>
+                                        <th class="p-2 border border-slate-300 bg-slate-100 text-slate-500 text-[11px] font-bold w-28">팀명</th>
+                                        ${headerCols}
+                                        <th class="p-1.5 border border-slate-300 bg-sky-100 text-slate-800 text-xs font-extrabold w-11">승</th>
+                                        <th class="p-1.5 border border-slate-300 bg-sky-100 text-slate-800 text-xs font-extrabold w-11">패</th>
+                                        <th class="p-1.5 border border-slate-300 bg-sky-100 text-slate-800 text-xs font-extrabold w-14">득실점</th>
+                                        <th class="p-1.5 border border-slate-300 bg-sky-200/80 text-slate-900 text-xs font-extrabold w-12">순위</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${rowsHtml}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /**
+         * 2) 경기 일정표 렌더링 (36경기)
+         */
+        function renderSchedule() {
+            const tbody = document.getElementById('scheduleTableBody');
+            const groupFilter = document.getElementById('scheduleGroupFilter').value;
+            const statusFilter = document.getElementById('scheduleStatusFilter').value;
+            const searchQuery = document.getElementById('scheduleSearchInput').value.trim().toLowerCase();
+
+            const completedCount = state.matches.filter(m => m.score1 !== null && m.score2 !== null && m.score1 !== '' && m.score2 !== '').length;
+            document.getElementById('scheduleProgressText').textContent = `진행률: ${completedCount} / ${state.matches.length} 경기 완료`;
+
+            const filtered = state.matches.filter(m => {
+                if (groupFilter !== 'ALL' && m.group !== groupFilter) return false;
+                const isDone = m.score1 !== null && m.score2 !== null && m.score1 !== '' && m.score2 !== '';
+                if (statusFilter === 'DONE' && !isDone) return false;
+                if (statusFilter === 'PENDING' && isDone) return false;
+
+                if (searchQuery) {
+                    const t1 = getTeamName(m.team1Id).toLowerCase();
+                    const t2 = getTeamName(m.team2Id).toLowerCase();
+                    if (!t1.includes(searchQuery) && !t2.includes(searchQuery)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400 font-medium">조건에 맞는 경기가 없습니다.</td></tr>`;
+                return;
+            }
+
+            const groupColors = {
+                A: 'bg-emerald-100 text-emerald-800',
+                B: 'bg-sky-100 text-sky-800',
+                C: 'bg-violet-100 text-violet-800',
+                D: 'bg-amber-100 text-amber-800'
+            };
+
+            tbody.innerHTML = filtered.map(m => {
+                const t1Name = getTeamName(m.team1Id);
+                const t2Name = getTeamName(m.team2Id);
+                const hasScore = m.score1 !== null && m.score2 !== null && m.score1 !== '' && m.score2 !== '';
+                const s1 = hasScore ? Number(m.score1) : null;
+                const s2 = hasScore ? Number(m.score2) : null;
+
+                const t1Win = hasScore && s1 > s2;
+                const t2Win = hasScore && s2 > s1;
+
+                const scoreHtml = hasScore
+                    ? `<div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-slate-100 font-black text-sm">
+                            <span class="${t1Win ? 'text-blue-600' : 'text-slate-600'}">${s1}</span>
+                            <span class="text-slate-400 text-xs">:</span>
+                            <span class="${t2Win ? 'text-blue-600' : 'text-slate-600'}">${s2}</span>
+                       </div>`
+                    : `<span class="text-xs text-slate-400 font-medium">예정</span>`;
+
+                const adminActionBtn = isAdmin
+                    ? `<button onclick="window.openLeagueMatchModal(${m.id})" class="ml-2 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-colors">입력</button>`
+                    : '';
+
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="py-3 px-2 text-center font-extrabold text-blue-700 border-r border-slate-100">${m.id}</td>
+                        <td class="py-3 px-2 text-center border-r border-slate-100">
+                            <span class="px-2 py-0.5 rounded-md text-xs font-extrabold ${groupColors[m.group]}">${m.group}조</span>
+                        </td>
+                        <td class="py-3 px-3 text-center text-slate-600 border-r border-slate-100 text-xs">
+                            ${m.date ? escapeHtml(m.date) : '<span class="text-slate-300">미정</span>'}
+                        </td>
+                        <td class="py-3 px-3 border-r border-slate-100">
+                            <div class="flex items-center justify-center gap-2 sm:gap-3">
+                                <span class="flex-1 text-right font-bold truncate ${t1Win ? 'text-blue-700 font-black' : 'text-slate-800'}">${escapeHtml(t1Name)}</span>
+                                <span class="text-[11px] font-black text-slate-400 px-1.5 py-0.5 rounded bg-slate-100">VS</span>
+                                <span class="flex-1 text-left font-bold truncate ${t2Win ? 'text-blue-700 font-black' : 'text-slate-800'}">${escapeHtml(t2Name)}</span>
+                            </div>
+                        </td>
+                        <td class="py-3 px-3 text-center">
+                            <div class="flex items-center justify-center">
+                                ${scoreHtml}
+                                ${adminActionBtn}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        /**
+         * 3) 결선 토너먼트 렌더링 (8강 -> 4강 -> 결승 + 3·4위전)
+         */
+        function renderKnockout() {
+            const resolved = resolveKnockoutBracket();
+            const container = document.getElementById('knockoutContainer');
+            const champBanner = document.getElementById('championBanner');
+            const champNameEl = document.getElementById('championTeamName');
+
+            if (resolved.champion) {
+                champBanner.classList.remove('hidden');
+                champNameEl.textContent = resolved.champion;
+            } else {
+                champBanner.classList.add('hidden');
+            }
+
+            const renderMatchCard = (m, accentClass = 'border-slate-200') => {
+                const hasScore = m.score1 !== null && m.score2 !== null && m.score1 !== '' && m.score2 !== '';
+                const s1 = hasScore ? Number(m.score1) : null;
+                const s2 = hasScore ? Number(m.score2) : null;
+                const w1 = hasScore && s1 > s2;
+                const w2 = hasScore && s2 > s1;
+
+                const clickAttr = isAdmin
+                    ? `onclick="window.openKnockoutMatchModal('${m.id}')" class="w-full text-left bg-white rounded-xl border-2 ${accentClass} shadow-sm hover:border-emerald-500 hover:shadow-md transition-all cursor-pointer overflow-hidden"`
+                    : `class="w-full text-left bg-white rounded-xl border-2 ${accentClass} shadow-sm overflow-hidden"`;
+
+                return `
+                    <div ${clickAttr}>
+                        <div class="bg-slate-100 px-3 py-1.5 flex items-center justify-between text-[11px] font-bold text-slate-600 border-b border-slate-200">
+                            <span>${m.label}</span>
+                            <span class="text-slate-400 font-normal">${m.date ? escapeHtml(m.date) : (isAdmin ? '클릭하여 입력' : '일정 미정')}</span>
+                        </div>
+                        <div class="divide-y divide-slate-100">
+                            <div class="px-3 py-2.5 flex items-center justify-between gap-2 ${w1 ? 'bg-emerald-50/70' : ''}">
+                                <span class="text-xs sm:text-sm font-bold truncate ${w1 ? 'text-emerald-800 font-black' : 'text-slate-700'}">${escapeHtml(m.t1)}</span>
+                                <span class="w-7 text-right font-black text-sm ${w1 ? 'text-emerald-700' : 'text-slate-400'}">${hasScore ? s1 : '-'}</span>
+                            </div>
+                            <div class="px-3 py-2.5 flex items-center justify-between gap-2 ${w2 ? 'bg-emerald-50/70' : ''}">
+                                <span class="text-xs sm:text-sm font-bold truncate ${w2 ? 'text-emerald-800 font-black' : 'text-slate-700'}">${escapeHtml(m.t2)}</span>
+                                <span class="w-7 text-right font-black text-sm ${w2 ? 'text-emerald-700' : 'text-slate-400'}">${hasScore ? s2 : '-'}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            };
+
+            container.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 min-w-[280px]">
+                    <!-- 8강전 -->
+                    <div class="space-y-4">
+                        <div class="text-center py-1.5 rounded-xl bg-slate-800 text-white text-xs font-extrabold tracking-wider">8강전 (Quarterfinals)</div>
+                        <div class="space-y-3">
+                            ${renderMatchCard(resolved.qf1)}
+                            ${renderMatchCard(resolved.qf2)}
+                            <div class="border-t border-dashed border-slate-200 my-2"></div>
+                            ${renderMatchCard(resolved.qf3)}
+                            ${renderMatchCard(resolved.qf4)}
+                        </div>
+                    </div>
+
+                    <!-- 4강전 -->
+                    <div class="flex flex-col space-y-4">
+                        <div class="text-center py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-extrabold tracking-wider">4강전 (Semifinals)</div>
+                        <div class="flex-1 flex flex-col justify-around gap-4 py-2">
+                            ${renderMatchCard(resolved.sf1, 'border-emerald-200')}
+                            ${renderMatchCard(resolved.sf2, 'border-emerald-200')}
+                        </div>
+                    </div>
+
+                    <!-- 결승 & 3·4위전 -->
+                    <div class="flex flex-col space-y-4">
+                        <div class="text-center py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold tracking-wider">결승전 & 3·4위전</div>
+                        <div class="flex-1 flex flex-col justify-center gap-6 py-2">
+                            <div class="space-y-1.5">
+                                <div class="text-xs font-black text-amber-600 flex items-center gap-1.5 px-1">
+                                    <i class="fa-solid fa-crown"></i> 결승전 (FINAL)
+                                </div>
+                                ${renderMatchCard(resolved.final, 'border-amber-400')}
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="text-xs font-bold text-slate-500 flex items-center gap-1.5 px-1">
+                                    <i class="fa-solid fa-medal"></i> 3·4위 결정전
+                                </div>
+                                ${renderMatchCard(resolved.third, 'border-slate-300')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * 4) 팀명 관리 에디터 렌더링 (관리자 전용)
+         */
+        function renderTeamsEditor() {
+            const grid = document.getElementById('teamsEditorGrid');
+            grid.innerHTML = ['A', 'B', 'C', 'D'].map(g => {
+                const list = state.teams[g] || [];
+                const inputs = list.map((t, idx) => `
+                    <div class="flex items-center gap-2">
+                        <span class="w-12 text-xs font-bold text-slate-500 shrink-0">${g}조 ${idx + 1}</span>
+                        <input type="text" data-team-id="${t.id}" data-group="${g}" value="${escapeHtml(t.name)}"
+                            class="team-name-input flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                            placeholder="${g}조 ${idx + 1}팀 이름 입력">
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                            <h3 class="font-extrabold text-slate-800 flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-xs">${g}조</span>
+                                <span class="text-sm">${list.length}개 팀</span>
+                            </h3>
+                        </div>
+                        <div class="space-y-2.5">${inputs}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 5. 모달 및 사용자 인터랙션 핸들러
+        // =========================================================================
+        window.openLeagueMatchModal = function(matchId) {
+            if (!isAdmin) return;
+            const m = state.matches.find(x => x.id === matchId);
+            if (!m) return;
+
+            document.getElementById('editMatchType').value = 'league';
+            document.getElementById('editMatchId').value = m.id;
+            document.getElementById('matchModalTitle').textContent = `제 ${m.id}경기 (${m.group}조) 결과 입력`;
+            document.getElementById('editTeam1Name').textContent = getTeamName(m.team1Id);
+            document.getElementById('editTeam2Name').textContent = getTeamName(m.team2Id);
+            document.getElementById('editMatchDate').value = m.date || '';
+            document.getElementById('editScore1').value = m.score1 !== null ? m.score1 : '';
+            document.getElementById('editScore2').value = m.score2 !== null ? m.score2 : '';
+
+            showModal('matchEditModal');
+        };
+
+        window.openKnockoutMatchModal = function(koId) {
+            if (!isAdmin) return;
+            const resolved = resolveKnockoutBracket();
+            const m = resolved[koId];
+            if (!m) return;
+
+            document.getElementById('editMatchType').value = 'knockout';
+            document.getElementById('editMatchId').value = koId;
+            document.getElementById('matchModalTitle').textContent = `결선 토너먼트 - ${m.label}`;
+            document.getElementById('editTeam1Name').textContent = m.t1;
+            document.getElementById('editTeam2Name').textContent = m.t2;
+            document.getElementById('editMatchDate').value = m.date || '';
+            document.getElementById('editScore1').value = m.score1 !== null ? m.score1 : '';
+            document.getElementById('editScore2').value = m.score2 !== null ? m.score2 : '';
+
+            showModal('matchEditModal');
+        };
+
+        // 경기 수정 저장
+        document.getElementById('matchEditForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const type = document.getElementById('editMatchType').value;
+            const id = document.getElementById('editMatchId').value;
+            const dateVal = document.getElementById('editMatchDate').value.trim();
+            const s1Raw = document.getElementById('editScore1').value.trim();
+            const s2Raw = document.getElementById('editScore2').value.trim();
+
+            const score1 = s1Raw === '' ? null : Number(s1Raw);
+            const score2 = s2Raw === '' ? null : Number(s2Raw);
+
+            if (type === 'league') {
+                const m = state.matches.find(x => x.id === Number(id));
+                if (m) {
+                    m.date = dateVal;
+                    m.score1 = score1;
+                    m.score2 = score2;
+                }
+            } else if (type === 'knockout') {
+                const m = state.knockout[id];
+                if (m) {
+                    m.date = dateVal;
+                    m.score1 = score1;
+                    m.score2 = score2;
+                }
+            }
+
+            hideModal('matchEditModal');
+            await saveStateToCloud(true);
+        });
+
+        document.getElementById('clearScoreBtn').addEventListener('click', () => {
+            document.getElementById('editScore1').value = '';
+            document.getElementById('editScore2').value = '';
+        });
+
+        // 팀명 일괄 저장
+        document.getElementById('saveTeamsBtn').addEventListener('click', async () => {
+            const inputs = document.querySelectorAll('.team-name-input');
+            inputs.forEach(input => {
+                const g = input.dataset.group;
+                const tid = input.dataset.teamId;
+                const val = input.value.trim() || `${g}조 팀`;
+                const found = state.teams[g].find(t => t.id === tid);
+                if (found) found.name = val;
+            });
+            await saveStateToCloud(true);
+        });
+
+        // 관리자 로그인 / 로그아웃
+        document.getElementById('adminToggleBtn').addEventListener('click', () => {
+            if (isAdmin) {
+                setAdminMode(false);
+                showToast("관리자 모드가 해제되었습니다.");
+            } else {
+                document.getElementById('adminPasswordInput').value = '';
+                document.getElementById('loginGithubTokenInput').value = ghSettings.token || '';
+                document.getElementById('passwordErrorMsg').classList.add('hidden');
+                showModal('passwordModal');
+                setTimeout(() => document.getElementById('adminPasswordInput').focus(), 100);
+            }
+        });
+
+        document.getElementById('passwordForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = document.getElementById('adminPasswordInput').value.trim();
+            const tokenVal = document.getElementById('loginGithubTokenInput').value.trim();
+            if (val === ADMIN_PASSWORD) {
+                if (tokenVal) ghSettings.token = tokenVal;
+                hideModal('passwordModal');
+                setAdminMode(true);
+                showToast("관리자 모드로 로그인되었습니다.");
+            } else {
+                document.getElementById('passwordErrorMsg').classList.remove('hidden');
+            }
+        });
+
+        // GitHub 설정 모달 열기 및 저장
+        function openGithubConfigModal() {
+            detectGitHubRepoFromUrl();
+            document.getElementById('ghOwnerInput').value = ghSettings.owner || '';
+            document.getElementById('ghRepoInput').value = ghSettings.repo || '';
+            document.getElementById('ghBranchInput').value = ghSettings.branch || 'main';
+            document.getElementById('ghTokenInput').value = ghSettings.token || '';
+            showModal('githubConfigModal');
+        }
+
+        document.getElementById('githubConfigBtn').addEventListener('click', openGithubConfigModal);
+        document.getElementById('closeGithubConfigModal').addEventListener('click', () => hideModal('githubConfigModal'));
+
+        document.getElementById('githubConfigForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            ghSettings.owner = document.getElementById('ghOwnerInput').value.trim();
+            ghSettings.repo = document.getElementById('ghRepoInput').value.trim();
+            ghSettings.branch = document.getElementById('ghBranchInput').value.trim() || 'main';
+            ghSettings.token = document.getElementById('ghTokenInput').value.trim();
+            hideModal('githubConfigModal');
+            await fetchFromGitHub(true);
+        });
+
+        // data.json 수동 백업 다운로드
+        document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'data.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("data.json 파일이 다운로드되었습니다.");
+        });
+
+        // 새로고침 버튼 & 모바일 화면 복귀 시 자동 갱신
+        document.getElementById('refreshBtn').addEventListener('click', () => fetchFromGitHub(true));
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && Date.now() - lastFetchTime > 30000) {
+                fetchFromGitHub(false);
+            }
+        });
+
+        function setAdminMode(active) {
+            isAdmin = active;
+            const icon = document.getElementById('adminIcon');
+            const btnText = document.getElementById('adminBtnText');
+            const banner = document.getElementById('adminBanner');
+            const teamsTab = document.getElementById('teamsTabBtn');
+
+            if (active) {
+                icon.className = 'fa-solid fa-lock-open text-emerald-300';
+                btnText.textContent = '관리자 종료';
+                banner.classList.remove('hidden');
+                teamsTab.classList.remove('hidden');
+            } else {
+                icon.className = 'fa-solid fa-lock text-amber-300';
+                btnText.textContent = '관리자 모드';
+                banner.classList.add('hidden');
+                teamsTab.classList.add('hidden');
+                if (currentTab === 'teams') switchTab('groups');
+            }
+            renderAll();
+        }
+
+        // 데이터 초기화
+        document.getElementById('resetDataBtn').addEventListener('click', () => showModal('confirmResetModal'));
+        document.getElementById('cancelResetBtn').addEventListener('click', () => hideModal('confirmResetModal'));
+        document.getElementById('confirmResetActionBtn').addEventListener('click', async () => {
+            state = createInitialState();
+            hideModal('confirmResetModal');
+            await saveStateToCloud(true);
+            showToast("모든 대회 데이터가 초기화되었습니다.");
+        });
+
+        // 탭 전환
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        function switchTab(tabName) {
+            currentTab = tabName;
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                const isTarget = btn.dataset.tab === tabName;
+                btn.classList.toggle('border-emerald-400', isTarget);
+                btn.classList.toggle('text-emerald-300', isTarget);
+                btn.classList.toggle('border-transparent', !isTarget);
+                btn.classList.toggle('text-slate-300', !isTarget && btn.dataset.tab !== 'teams');
+            });
+        }
+
+        // 조 필터 버튼
+        document.querySelectorAll('.group-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentGroupFilter = btn.dataset.groupFilter;
+                document.querySelectorAll('.group-filter-btn').forEach(b => {
+                    const active = b.dataset.groupFilter === currentGroupFilter;
+                    b.className = active
+                        ? 'group-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm'
+                        : 'group-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200';
+                });
+                renderGroups();
+            });
+        });
+
+        // 일정 필터 이벤트
+        ['scheduleGroupFilter', 'scheduleStatusFilter', 'scheduleSearchInput'].forEach(id => {
+            document.getElementById(id).addEventListener('input', renderSchedule);
+        });
+
+        // 모달 닫기 버튼
+        document.getElementById('closePasswordModal').addEventListener('click', () => hideModal('passwordModal'));
+        document.getElementById('closeMatchModal').addEventListener('click', () => hideModal('matchEditModal'));
+
+        function showModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+        function hideModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2500);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // 앱 시작
+        window.onload = () => {
+            renderAll();
+            fetchFromGitHub(false);
+        };
+    </script>
+</body>
+</html>
