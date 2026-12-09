@@ -254,6 +254,10 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">GitHub 토큰 (선택 · 결과 저장 시 필요)</label>
                     <input type="password" id="loginGithubTokenInput" placeholder="ghp_... 또는 github_pat_..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <label class="inline-flex items-center gap-1.5 mt-1.5 text-[11px] text-slate-500 cursor-pointer select-none">
+                        <input type="checkbox" id="rememberTokenLogin" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                        이 기기에 토큰 기억하기 (다음부터 자동 입력)
+                    </label>
                 </div>
                 <p id="passwordErrorMsg" class="text-xs text-red-500 font-semibold hidden text-center">비밀번호가 일치하지 않습니다.</p>
                 <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-colors">
@@ -350,14 +354,17 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">Personal Access Token (토큰)</label>
                     <input type="password" id="ghTokenInput" placeholder="ghp_... 또는 github_pat_..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <p class="text-[11px] text-slate-400 mt-1">* 토큰은 현재 브라우저 메모리에만 임시 보관되며 코드에 노출되지 않습니다.</p>
+                    <label class="inline-flex items-center gap-1.5 mt-1.5 text-[11px] text-slate-500 cursor-pointer select-none">
+                        <input type="checkbox" id="rememberTokenConfig" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                        이 기기에 토큰 기억하기 (관리자 브라우저에만 저장)
+                    </label>
                 </div>
                 <div class="flex gap-2 pt-2">
                     <button type="button" id="downloadJsonBtn" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
                         <i class="fa-solid fa-download mr-1"></i>data.json 백업
                     </button>
                     <button type="submit" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition-colors">
-                        설정 적용 및 동기화
+                        설정 적용 및 저장
                     </button>
                 </div>
             </form>
@@ -365,8 +372,8 @@
     </div>
 
     <!-- 토스트 알림 -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-xl flex items-center gap-2 transition-all">
-        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-xl flex items-center gap-2 transition-all max-w-[92vw]">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i>
         <span id="toastMessage">저장되었습니다.</span>
     </div>
 
@@ -376,14 +383,14 @@
         // 1. 설정 및 초기 데이터 생성 함수
         // =========================================================================
         const ADMIN_PASSWORD = "0315";
+        const TOKEN_STORAGE_KEY = "ildong_badminton_gh_token";
 
-        // [선택 사항] GitHub Pages(*.github.io)로 배포하면 아래 owner, repo가 자동으로 인식됩니다.
-        // 별도 도메인을 쓰거나 직접 지정하고 싶을 때만 아래 값을 채워주세요.
+        // 배포된 GitHub 저장소 기본 정보
         const GITHUB_CONFIG = {
-            owner: "",          // 예: "ildong-middle"
-            repo: "",           // 예: "badminton-2026"
-            branch: "main",     // 기본 브랜치명
-            filePath: "data.json" // 경기 데이터가 저장될 JSON 파일명
+            owner: "yanghj1125-art",
+            repo: "ildong-badminton-2026",
+            branch: "main",
+            filePath: "data.json"
         };
 
         /**
@@ -451,20 +458,20 @@
         let currentTab = 'groups';
         let currentGroupFilter = 'ALL';
 
-        // GitHub 연동 런타임 상태 (토큰은 보안을 위해 메모리에만 유지)
+        // GitHub 연동 런타임 상태 (관리자가 기억하기 체크 시 로컬 브라우저에서 자동 불러오기)
+        let savedToken = '';
+        try { savedToken = localStorage.getItem(TOKEN_STORAGE_KEY) || ''; } catch (e) {}
+
         let ghSettings = {
             owner: GITHUB_CONFIG.owner,
             repo: GITHUB_CONFIG.repo,
             branch: GITHUB_CONFIG.branch || 'main',
             filePath: GITHUB_CONFIG.filePath || 'data.json',
-            token: ''
+            token: savedToken
         };
         let currentFileSha = null;
         let lastFetchTime = 0;
-
-        /**
-         * GitHub Pages 주소(https://아이디.github.io/저장소명/)에서 owner, repo 자동 감지
-         */
+        let pendingCloudSave = false;
         function detectGitHubRepoFromUrl() {
             if (ghSettings.owner && ghSettings.repo) return;
             const host = window.location.hostname;
@@ -587,24 +594,29 @@
 
             detectGitHubRepoFromUrl();
             if (!ghSettings.owner || !ghSettings.repo || !ghSettings.token) {
+                pendingCloudSave = true;
                 if (showNotification) {
-                    showToast("화면 반영됨 · GitHub에 저장하려면 토큰을 설정해 주세요.");
+                    showToast("GitHub 토큰을 입력해야 다른 사람에게도 반영됩니다.", true, 4500);
                 }
                 openGithubConfigModal();
                 return;
             }
 
+            pendingCloudSave = false;
             updateSyncBadge('loading', 'GitHub에 저장 중...');
             const apiUrl = `https://api.github.com/repos/${ghSettings.owner}/${ghSettings.repo}/contents/${ghSettings.filePath}`;
-            const headers = {
+            const getHeaders = {
                 'Authorization': `Bearer ${ghSettings.token}`,
-                'Accept': 'application/vnd.github.v3+json',
+                'Accept': 'application/vnd.github.v3+json'
+            };
+            const putHeaders = {
+                ...getHeaders,
                 'Content-Type': 'application/json'
             };
 
             const attemptSave = async () => {
                 // 최신 sha 확인 (충돌 방지)
-                const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(ghSettings.branch)}&t=${Date.now()}`, { headers, cache: 'no-store' });
+                const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(ghSettings.branch)}&t=${Date.now()}`, { headers: getHeaders, cache: 'no-store' });
                 if (getRes.ok) {
                     const existing = await getRes.json();
                     currentFileSha = existing.sha;
@@ -624,7 +636,7 @@
 
                 return fetch(apiUrl, {
                     method: 'PUT',
-                    headers,
+                    headers: putHeaders,
                     body: JSON.stringify(bodyPayload)
                 });
             };
@@ -640,17 +652,25 @@
                     const saved = await putRes.json();
                     currentFileSha = saved.content?.sha || currentFileSha;
                     updateSyncBadge('ok', 'GitHub 저장 완료');
-                    if (showNotification) showToast("GitHub에 저장되었습니다! 다른 기기에서도 바로 볼 수 있습니다.");
+                    if (showNotification) showToast("GitHub(data.json)에 저장 완료! 다른 휴대폰에서도 바로 확인됩니다.");
                 } else {
                     const errData = await putRes.json().catch(() => ({}));
                     console.error("GitHub save failed:", putRes.status, errData);
-                    updateSyncBadge('error', 'GitHub 저장 실패');
-                    showToast(`저장 실패 (${putRes.status}): 토큰 권한(Contents) 또는 저장소 이름을 확인하세요.`);
+                    updateSyncBadge('error', `저장 실패 (${putRes.status})`);
+                    if (putRes.status === 401) {
+                        showToast("저장 실패(401): 토큰이 잘못되었거나 만료되었습니다. 토큰을 다시 확인해 주세요.", true, 6000);
+                    } else if (putRes.status === 403) {
+                        showToast("저장 실패(403): 토큰에 Contents(Read and write) 권한이 없습니다.", true, 6000);
+                    } else if (putRes.status === 404) {
+                        showToast("저장 실패(404): 저장소 이름 또는 브랜치(main)를 확인해 주세요.", true, 6000);
+                    } else {
+                        showToast(`저장 실패(${putRes.status}): ${errData.message || '설정을 확인해 주세요.'}`, true, 6000);
+                    }
                 }
             } catch (err) {
                 console.error("GitHub save error:", err);
                 updateSyncBadge('error', '네트워크 오류');
-                showToast("GitHub 저장 중 네트워크 오류가 발생했습니다.");
+                showToast("GitHub 저장 중 네트워크 오류가 발생했습니다.", true, 5000);
             }
         }
 
@@ -1238,13 +1258,58 @@
             e.preventDefault();
             const val = document.getElementById('adminPasswordInput').value.trim();
             const tokenVal = document.getElementById('loginGithubTokenInput').value.trim();
+            const remember = document.getElementById('rememberTokenLogin').checked;
             if (val === ADMIN_PASSWORD) {
-                if (tokenVal) ghSettings.token = tokenVal;
+                if (tokenVal) {
+                    ghSettings.token = tokenVal;
+                    try {
+                        if (remember) localStorage.setItem(TOKEN_STORAGE_KEY, tokenVal);
+                        else localStorage.removeItem(TOKEN_STORAGE_KEY);
+                    } catch (err) {}
+                }
                 hideModal('passwordModal');
                 setAdminMode(true);
                 showToast("관리자 모드로 로그인되었습니다.");
             } else {
                 document.getElementById('passwordErrorMsg').classList.remove('hidden');
+            }
+        });
+
+        // GitHub 설정 모달 열기 및 저장
+        function openGithubConfigModal() {
+            detectGitHubRepoFromUrl();
+            document.getElementById('ghOwnerInput').value = ghSettings.owner || '';
+            document.getElementById('ghRepoInput').value = ghSettings.repo || '';
+            document.getElementById('ghBranchInput').value = ghSettings.branch || 'main';
+            document.getElementById('ghTokenInput').value = ghSettings.token || '';
+            showModal('githubConfigModal');
+        }
+
+        document.getElementById('githubConfigBtn').addEventListener('click', openGithubConfigModal);
+        document.getElementById('closeGithubConfigModal').addEventListener('click', () => {
+            pendingCloudSave = false;
+            hideModal('githubConfigModal');
+        });
+
+        document.getElementById('githubConfigForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            ghSettings.owner = document.getElementById('ghOwnerInput').value.trim();
+            ghSettings.repo = document.getElementById('ghRepoInput').value.trim();
+            ghSettings.branch = document.getElementById('ghBranchInput').value.trim() || 'main';
+            ghSettings.token = document.getElementById('ghTokenInput').value.trim();
+            const remember = document.getElementById('rememberTokenConfig').checked;
+
+            try {
+                if (remember && ghSettings.token) localStorage.setItem(TOKEN_STORAGE_KEY, ghSettings.token);
+                else localStorage.removeItem(TOKEN_STORAGE_KEY);
+            } catch (err) {}
+
+            hideModal('githubConfigModal');
+            // 저장 대기 중인 수정 사항이 있었다면 바로 GitHub에 업로드
+            if (pendingCloudSave && ghSettings.token) {
+                await saveStateToCloud(true);
+            } else {
+                await fetchFromGitHub(true);
             }
         });
 
@@ -1377,12 +1442,16 @@
         }
 
         let toastTimer;
-        function showToast(msg) {
+        function showToast(msg, isError = false, duration = 2800) {
             const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
             document.getElementById('toastMessage').textContent = msg;
+            icon.className = isError
+                ? 'fa-solid fa-circle-exclamation text-rose-400 shrink-0'
+                : 'fa-solid fa-circle-check text-emerald-400 shrink-0';
             toast.classList.remove('hidden');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2500);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), duration);
         }
 
         function escapeHtml(str) {
