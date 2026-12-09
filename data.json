@@ -1,0 +1,489 @@
+{
+  "teams": {
+    "A": [
+      {
+        "id": "A1",
+        "name": "윤바론,이지현"
+      },
+      {
+        "id": "A2",
+        "name": "윤아론,김은오"
+      },
+      {
+        "id": "A3",
+        "name": "위준수,주성희"
+      },
+      {
+        "id": "A4",
+        "name": "우성준,양수빈"
+      },
+      {
+        "id": "A5",
+        "name": "박호윤,조예인"
+      }
+    ],
+    "B": [
+      {
+        "id": "B1",
+        "name": "B조 1팀"
+      },
+      {
+        "id": "B2",
+        "name": "B조 2팀"
+      },
+      {
+        "id": "B3",
+        "name": "B조 3팀"
+      },
+      {
+        "id": "B4",
+        "name": "B조 4팀"
+      },
+      {
+        "id": "B5",
+        "name": "B조 5팀"
+      }
+    ],
+    "C": [
+      {
+        "id": "C1",
+        "name": "C조 1팀"
+      },
+      {
+        "id": "C2",
+        "name": "C조 2팀"
+      },
+      {
+        "id": "C3",
+        "name": "C조 3팀"
+      },
+      {
+        "id": "C4",
+        "name": "C조 4팀"
+      },
+      {
+        "id": "C5",
+        "name": "C조 5팀"
+      }
+    ],
+    "D": [
+      {
+        "id": "D1",
+        "name": "D조 1팀"
+      },
+      {
+        "id": "D2",
+        "name": "D조 2팀"
+      },
+      {
+        "id": "D3",
+        "name": "D조 3팀"
+      },
+      {
+        "id": "D4",
+        "name": "D조 4팀"
+      }
+    ]
+  },
+  "matches": [
+    {
+      "id": 1,
+      "group": "A",
+      "team1Id": "A1",
+      "team2Id": "A2",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 2,
+      "group": "A",
+      "team1Id": "A3",
+      "team2Id": "A4",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 3,
+      "group": "B",
+      "team1Id": "B1",
+      "team2Id": "B2",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 4,
+      "group": "B",
+      "team1Id": "B3",
+      "team2Id": "B4",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 5,
+      "group": "C",
+      "team1Id": "C1",
+      "team2Id": "C2",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 6,
+      "group": "C",
+      "team1Id": "C3",
+      "team2Id": "C4",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 7,
+      "group": "D",
+      "team1Id": "D1",
+      "team2Id": "D2",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 8,
+      "group": "D",
+      "team1Id": "D3",
+      "team2Id": "D4",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 9,
+      "group": "A",
+      "team1Id": "A1",
+      "team2Id": "A3",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 10,
+      "group": "A",
+      "team1Id": "A2",
+      "team2Id": "A5",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 11,
+      "group": "B",
+      "team1Id": "B1",
+      "team2Id": "B3",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 12,
+      "group": "B",
+      "team1Id": "B2",
+      "team2Id": "B5",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 13,
+      "group": "C",
+      "team1Id": "C1",
+      "team2Id": "C3",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 14,
+      "group": "C",
+      "team1Id": "C2",
+      "team2Id": "C5",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 15,
+      "group": "D",
+      "team1Id": "D1",
+      "team2Id": "D3",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 16,
+      "group": "D",
+      "team1Id": "D2",
+      "team2Id": "D4",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 17,
+      "group": "A",
+      "team1Id": "A1",
+      "team2Id": "A4",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 18,
+      "group": "A",
+      "team1Id": "A3",
+      "team2Id": "A5",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 19,
+      "group": "B",
+      "team1Id": "B1",
+      "team2Id": "B4",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 20,
+      "group": "B",
+      "team1Id": "B3",
+      "team2Id": "B5",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 21,
+      "group": "C",
+      "team1Id": "C1",
+      "team2Id": "C4",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 22,
+      "group": "C",
+      "team1Id": "C3",
+      "team2Id": "C5",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 23,
+      "group": "D",
+      "team1Id": "D1",
+      "team2Id": "D4",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 24,
+      "group": "D",
+      "team1Id": "D2",
+      "team2Id": "D3",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 25,
+      "group": "A",
+      "team1Id": "A1",
+      "team2Id": "A5",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 26,
+      "group": "A",
+      "team1Id": "A2",
+      "team2Id": "A4",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 27,
+      "group": "B",
+      "team1Id": "B1",
+      "team2Id": "B5",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 28,
+      "group": "B",
+      "team1Id": "B2",
+      "team2Id": "B4",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 29,
+      "group": "C",
+      "team1Id": "C1",
+      "team2Id": "C5",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 30,
+      "group": "C",
+      "team1Id": "C2",
+      "team2Id": "C4",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 31,
+      "group": "A",
+      "team1Id": "A2",
+      "team2Id": "A3",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 32,
+      "group": "A",
+      "team1Id": "A4",
+      "team2Id": "A5",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 33,
+      "group": "B",
+      "team1Id": "B2",
+      "team2Id": "B3",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 34,
+      "group": "B",
+      "team1Id": "B4",
+      "team2Id": "B5",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 35,
+      "group": "C",
+      "team1Id": "C2",
+      "team2Id": "C3",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    {
+      "id": 36,
+      "group": "C",
+      "team1Id": "C4",
+      "team2Id": "C5",
+      "date": "",
+      "score1": null,
+      "score2": null
+    }
+  ],
+  "knockout": {
+    "qf1": {
+      "id": "qf1",
+      "label": "8강 1경기",
+      "s1Label": "A조 1위",
+      "s2Label": "B조 2위",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    "qf2": {
+      "id": "qf2",
+      "label": "8강 2경기",
+      "s1Label": "C조 1위",
+      "s2Label": "D조 2위",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    "qf3": {
+      "id": "qf3",
+      "label": "8강 3경기",
+      "s1Label": "B조 1위",
+      "s2Label": "A조 2위",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    "qf4": {
+      "id": "qf4",
+      "label": "8강 4경기",
+      "s1Label": "D조 1위",
+      "s2Label": "C조 2위",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    "sf1": {
+      "id": "sf1",
+      "label": "4강 1경기",
+      "s1Label": "8강 1승자",
+      "s2Label": "8강 2승자",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    "sf2": {
+      "id": "sf2",
+      "label": "4강 2경기",
+      "s1Label": "8강 3승자",
+      "s2Label": "8강 4승자",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    "final": {
+      "id": "final",
+      "label": "결승전",
+      "s1Label": "4강 1승자",
+      "s2Label": "4강 2승자",
+      "date": "",
+      "score1": null,
+      "score2": null
+    },
+    "third": {
+      "id": "third",
+      "label": "3·4위전",
+      "s1Label": "4강 1패자",
+      "s2Label": "4강 2패자",
+      "date": "",
+      "score1": null,
+      "score2": null
+    }
+  },
+  "updatedAt": 1796793126278
+}
