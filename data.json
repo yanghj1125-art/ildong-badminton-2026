@@ -109,7 +109,7 @@
       "group": "B",
       "team1Id": "B1",
       "team2Id": "B2",
-      "date": "",
+      "date": "12/15 점심시간",
       "score1": null,
       "score2": null
     },
@@ -485,5 +485,5 @@
       "score2": null
     }
   },
-  "updatedAt": 1796973206015
+  "updatedAt": 1796973225371
 }
