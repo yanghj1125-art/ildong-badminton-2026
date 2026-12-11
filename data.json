@@ -154,7 +154,7 @@
       "group": "D",
       "team1Id": "D3",
       "team2Id": "D4",
-      "date": "",
+      "date": "12/16 12:50",
       "score1": null,
       "score2": null
     },
@@ -485,5 +485,5 @@
       "score2": null
     }
   },
-  "updatedAt": 1796973407029
+  "updatedAt": 1796973423179
 }
