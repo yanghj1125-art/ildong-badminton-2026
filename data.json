@@ -91,7 +91,7 @@
       "group": "A",
       "team1Id": "A1",
       "team2Id": "A2",
-      "date": "",
+      "date": "12/15 점심시간 1코트",
       "score1": null,
       "score2": null
     },
@@ -485,5 +485,5 @@
       "score2": null
     }
   },
-  "updatedAt": 1796793246042
+  "updatedAt": 1796973184520
 }
