@@ -110,8 +110,8 @@
       "team1Id": "B1",
       "team2Id": "B2",
       "date": "12/15 12:50",
-      "score1": null,
-      "score2": null
+      "score1": 10,
+      "score2": 21
     },
     {
       "id": 4,
@@ -485,5 +485,5 @@
       "score2": null
     }
   },
-  "updatedAt": 1797307359060
+  "updatedAt": 1797307370356
 }
