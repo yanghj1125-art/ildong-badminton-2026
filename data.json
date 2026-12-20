@@ -136,7 +136,7 @@
       "group": "C",
       "team1Id": "C3",
       "team2Id": "C4",
-      "date": "",
+      "date": "12/21 12:50",
       "score1": null,
       "score2": null
     },
@@ -485,5 +485,5 @@
       "score2": null
     }
   },
-  "updatedAt": 1797567151713
+  "updatedAt": 1797755522825
 }
