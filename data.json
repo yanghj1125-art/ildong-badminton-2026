@@ -307,7 +307,7 @@
       "group": "A",
       "team1Id": "A1",
       "team2Id": "A5",
-      "date": "",
+      "date": "12/22 12:50",
       "score1": null,
       "score2": null
     },
@@ -485,5 +485,5 @@
       "score2": null
     }
   },
-  "updatedAt": 1797847828910
+  "updatedAt": 1797847841903
 }
