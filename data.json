@@ -343,7 +343,7 @@
       "group": "C",
       "team1Id": "C1",
       "team2Id": "C5",
-      "date": "",
+      "date": "12/23 12/50",
       "score1": null,
       "score2": null
     },
@@ -485,5 +485,5 @@
       "score2": null
     }
   },
-  "updatedAt": 1797923681508
+  "updatedAt": 1797923698319
 }
