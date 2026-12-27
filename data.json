@@ -444,7 +444,7 @@
       "label": "8강 4경기",
       "s1Label": "D조 1위",
       "s2Label": "C조 2위",
-      "date": "",
+      "date": "12/29 12:50",
       "score1": null,
       "score2": null
     },
@@ -485,5 +485,5 @@
       "score2": null
     }
   },
-  "updatedAt": 1798415897021
+  "updatedAt": 1798415907919
 }
