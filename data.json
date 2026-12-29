@@ -472,8 +472,8 @@
       "s1Label": "4강 1승자",
       "s2Label": "4강 2승자",
       "date": "",
-      "score1": null,
-      "score2": null
+      "score1": 23,
+      "score2": 25
     },
     "third": {
       "id": "third",
@@ -485,5 +485,5 @@
       "score2": null
     }
   },
-  "updatedAt": 1798517614744
+  "updatedAt": 1798518875661
 }
