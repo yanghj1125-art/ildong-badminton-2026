@@ -454,8 +454,8 @@
       "s1Label": "8강 1승자",
       "s2Label": "8강 2승자",
       "date": "",
-      "score1": null,
-      "score2": null
+      "score1": 21,
+      "score2": 14
     },
     "sf2": {
       "id": "sf2",
@@ -485,5 +485,5 @@
       "score2": null
     }
   },
-  "updatedAt": 1798517014975
+  "updatedAt": 1798517569437
 }
