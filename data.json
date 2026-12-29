@@ -445,8 +445,8 @@
       "s1Label": "D조 1위",
       "s2Label": "C조 2위",
       "date": "12/29 12:50",
-      "score1": null,
-      "score2": null
+      "score1": 21,
+      "score2": 13
     },
     "sf1": {
       "id": "sf1",
@@ -485,5 +485,5 @@
       "score2": null
     }
   },
-  "updatedAt": 1798430516019
+  "updatedAt": 1798516881567
 }
