@@ -463,8 +463,8 @@
       "s1Label": "8강 3승자",
       "s2Label": "8강 4승자",
       "date": "",
-      "score1": null,
-      "score2": null
+      "score1": 21,
+      "score2": 16
     },
     "final": {
       "id": "final",
@@ -485,5 +485,5 @@
       "score2": null
     }
   },
-  "updatedAt": 1798517569437
+  "updatedAt": 1798517614744
 }
