@@ -436,8 +436,8 @@
       "s1Label": "B조 1위",
       "s2Label": "A조 2위",
       "date": "12/29 12:50",
-      "score1": null,
-      "score2": null
+      "score1": 21,
+      "score2": 14
     },
     "qf4": {
       "id": "qf4",
@@ -485,5 +485,5 @@
       "score2": null
     }
   },
-  "updatedAt": 1798516910092
+  "updatedAt": 1798516932995
 }
